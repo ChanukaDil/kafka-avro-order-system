@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: kafka-order-system
+  kafka:
+    bootstrap-servers: localhost:9092
+    properties:
+      schema.registry.url: http://localhost:8081
+
+    # Producer Configuration
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: all
+      retries: 3
+      properties:
+        linger.ms: 10
+        batch.size: 16384
+
+    # Consumer Configuration
+    consumer:
+      group-id: order-consumer-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      properties:
+        specific.avro.reader: true
+        max.poll.records: 10
+
+    # Listener Configuration
+    listener:
+      ack-mode: manual
+      concurrency: 3
+
+# Application Configuration
+app:
+  kafka:
+    topics:
+      orders: orders-topic
+      orders-retry: orders-retry-topic
+      orders-dlq: orders-dlq-topic
+    retry:
+      max-attempts: 3
+      backoff-interval: 2000
+
+server:
+  port: 8090
+
+logging:
+  level:
+    root: INFO
+    com.assignment.kafka: DEBUG
+    org.apache.kafka: WARN
+    org.springframework.kafka: DEBUG
